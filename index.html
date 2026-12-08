@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>GREEN-API · Тестовая консоль</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --page: #fafaf8;
+      --ink: #202823;
+      --muted: #4e5e54;
+      --rule: #d8dfd9;
+      --green: #21583d;
+      --mono: ui-monospace, Consolas, monospace;
+    }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 1152px; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+    header { border-block-start: 3px solid var(--green); border-block-end: 1px solid var(--rule); padding: 1.35rem 0; margin-bottom: 1.6rem; }
+    h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.14; letter-spacing: -.04em; text-wrap: balance; }
+    h2 { margin: 0 0 .7rem; font-size: 1.125rem; line-height: 1.3; letter-spacing: -.015em; }
+    p { margin: .4rem 0 0; }
+    header p, .hint { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+    section + section { margin-top: 1.25rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+    label { display: block; margin: .65rem 0 .3rem; font-size: .9rem; font-weight: 600; }
+    input, textarea, button { width: 100%; border-radius: .35rem; padding: .6rem .7rem; font: inherit; }
+    input, textarea { border: 1px solid #79897f; color: inherit; background: #fff; }
+    textarea { resize: vertical; }
+    button { min-height: 44px; border: 1px solid #abc3b4; background: #eef4ef; color: var(--green); font: 600 .875rem/1.5 var(--mono); cursor: pointer; margin-top: .65rem; }
+    button:hover { background: #dcebe0; }
+    form button { color: #fff; background: var(--green); border-color: var(--green); }
+    form button:hover { background: #19472f; }
+    .read-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+    .read-actions button { overflow-wrap: anywhere; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #267b58; outline-offset: 2px; }
+    .hint { font-size: .875rem; }
+    .output { display: flex; flex-direction: column; min-width: 0; position: sticky; top: 1rem; }
+    #status { min-height: 1.5em; margin: 0 0 .65rem; font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--muted); overflow-wrap: anywhere; }
+    #status[data-error="true"] { color: #982c30; }
+    #response { min-height: clamp(20rem, 60vh, 38rem); background: #f1f4f1; color: #21372a; border-color: var(--rule); padding: 1rem; font: .875rem/1.65 var(--mono); }
+    @media (max-width: 680px) {
+      .layout { grid-template-columns: 1fr; }
+      .output { position: static; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+      #response { min-height: 14rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Консоль GREEN-API</h1><p>Проверка инстанса и отправка сообщений WhatsApp.</p></header>
+    <div class="layout">
+      <div>
+        <section aria-labelledby="connection">
+          <h2 id="connection">Подключение</h2>
+          <label for="instance">idInstance</label><input id="instance" inputmode="numeric" autocomplete="off" placeholder="ID из личного кабинета">
+          <label for="token">ApiTokenInstance</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Токен тестового инстанса">
+          <label for="host">apiUrl <span class="hint">(если отличается от стандартного)</span></label><input id="host" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.green-api.com">
+          <p class="hint">Токен используется только для запросов к GREEN-API и не сохраняется страницей.</p>
+          <div class="read-actions">
+            <button type="button" data-method="getSettings">getSettings</button>
+            <button type="button" data-method="getStateInstance">getStateInstance</button>
+          </div>
+        </section>
+        <section aria-labelledby="send-text">
+          <h2 id="send-text">Сообщение</h2>
+          <form data-method="sendMessage">
+            <label for="message-phone">Номер получателя</label><input id="message-phone" type="tel" placeholder="+7 777 123 45 67">
+            <label for="message">Текст сообщения</label><textarea id="message" rows="3"></textarea>
+            <button>sendMessage</button>
+          </form>
+        </section>
+        <section aria-labelledby="send-file">
+          <h2 id="send-file">Файл по ссылке</h2>
+          <form data-method="sendFileByUrl">
+            <label for="file-phone">Номер получателя</label><input id="file-phone" type="tel" placeholder="+7 777 123 45 67">
+            <label for="file-url">Прямая ссылка на файл</label><input id="file-url" type="url" placeholder="https://example.com/file.pdf">
+            <label for="file-name">Имя файла с расширением</label><input id="file-name" placeholder="file.pdf">
+            <button>sendFileByUrl</button>
+          </form>
+        </section>
+      </div>
+      <section class="output" aria-labelledby="answer">
+        <h2 id="answer">Ответ API</h2>
+        <p id="status" role="status">Запрос ещё не отправлен</p>
+        <textarea id="response" aria-labelledby="answer" readonly spellcheck="false" placeholder="Ответ появится здесь"></textarea>
+      </section>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const field = id => document.getElementById(id);
+    const value = id => field(id).value.trim();
+    const buttons = Array.from(document.querySelectorAll('main button'));
+
+    function connection() {
+      const instance = value('instance');
+      const token = value('token');
+      if (!/^\d+$/.test(instance)) throw new Error('Введите числовой idInstance.');
+      if (!/^[A-Za-z0-9_-]+$/.test(token)) throw new Error('Проверьте ApiTokenInstance.');
+      const host = new URL(value('host') || 'https://api.green-api.com');
+      if (host.protocol !== 'https:' || !/^(?:\d+\.)?api\.green-?api\.com$/.test(host.hostname) ||
+          host.username || host.password || host.port || host.pathname !== '/' || host.search || host.hash) {
+        throw new Error('Укажите HTTPS-адрес API из личного кабинета GREEN-API.');
+      }
+      return { host: host.origin, instance, token };
+    }
+
+    function chatId(id) {
+      const phone = value(id).replace(/[\s()+-]/g, '');
+      if (!/^[1-9]\d{6,14}$/.test(phone)) throw new Error('Введите номер в международном формате.');
+      return phone + '@c.us';
+    }
+
+    function messageBody() {
+      const message = field('message').value;
+      if (!message.trim()) throw new Error('Введите текст сообщения.');
+      return { chatId: chatId('message-phone'), message };
+    }
+
+    function fileBody() {
+      const url = new URL(value('file-url'));
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+        throw new Error('Введите публичную HTTP(S)-ссылку без учётных данных.');
+      }
+      const fileName = value('file-name');
+      if (!/^[^/\\]+\.[A-Za-z0-9]{1,12}$/.test(fileName)) throw new Error('Введите имя файла с расширением.');
+      return { chatId: chatId('file-phone'), urlFile: url.href, fileName };
+    }
+
+    function display(status, output, error = false) {
+      field('status').textContent = status;
+      field('status').dataset.error = String(error);
+      field('response').value = output;
+    }
+
+    async function run(method, makeBody) {
+      if (buttons.some(button => button.disabled)) return;
+      let credentials;
+      let body;
+      try {
+        credentials = connection();
+        body = makeBody?.();
+      } catch (error) {
+        display('Проверьте поля', error.message === 'Invalid URL' ? 'Проверьте формат URL.' : error.message, true);
+        return;
+      }
+      const { host, instance, token } = credentials;
+      const url = host + '/waInstance' + instance + '/' + method + '/' + encodeURIComponent(token);
+      const options = { redirect: 'error', cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) };
+      if (body) {
+        options.method = 'POST';
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(body);
+      }
+      buttons.forEach(button => { button.disabled = true; });
+      display(method + ' · запрос выполняется', '');
+      try {
+        const response = await fetch(url, options);
+        const raw = await response.text();
+        let output = raw;
+        try { output = JSON.stringify(JSON.parse(raw), null, 2); } catch { /* Показываем ответ сервера как текст. */ }
+        display(method + ' · HTTP ' + response.status, output.split(token).join('[скрыто]'), !response.ok);
+      } catch (error) {
+        const detail = error.name === 'TimeoutError'
+          ? 'Сервер ' + host + ' не ответил за 20 секунд.'
+          : 'Браузер не получил HTTP-ответ от ' + host + '. Проверьте доступность адреса. Если использован адрес инстанса, очистите поле apiUrl и повторите проверку через стандартный адрес.';
+        display(method + ' · ошибка запроса', detail, true);
+      } finally {
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+
+    document.querySelectorAll('button[data-method]').forEach(button => {
+      button.addEventListener('click', () => run(button.dataset.method));
+    });
+    document.querySelectorAll('form[data-method]').forEach(form => {
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const method = form.dataset.method;
+        run(method, method === 'sendMessage' ? messageBody : fileBody);
+      });
+    });
+  </script>
+</body>
+</html>
