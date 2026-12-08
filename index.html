@@ -33,8 +33,6 @@
     button:hover { background: #dcebe0; }
     form button { color: #fff; background: var(--green); border-color: var(--green); }
     form button:hover { background: #19472f; }
-    .read-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-    .read-actions button { overflow-wrap: anywhere; }
     button:disabled { opacity: .6; cursor: wait; }
     :focus-visible { outline: 3px solid #267b58; outline-offset: 2px; }
     .hint { font-size: .875rem; }
@@ -51,7 +49,7 @@
 </head>
 <body>
   <main>
-    <header><h1>Консоль GREEN-API</h1><p>Проверка инстанса и отправка сообщений WhatsApp.</p></header>
+    <header><h1>Консоль GREEN-API</h1></header>
     <div class="layout">
       <div>
         <section aria-labelledby="connection">
@@ -60,10 +58,8 @@
           <label for="token">ApiTokenInstance</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Токен тестового инстанса">
           <label for="host">apiUrl <span class="hint">(если отличается от стандартного)</span></label><input id="host" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.green-api.com">
           <p class="hint">Токен используется только для запросов к GREEN-API и не сохраняется страницей.</p>
-          <div class="read-actions">
-            <button type="button" data-method="getSettings">getSettings</button>
-            <button type="button" data-method="getStateInstance">getStateInstance</button>
-          </div>
+          <button type="button" data-method="getSettings">getSettings</button>
+          <button type="button" data-method="getStateInstance">getStateInstance</button>
         </section>
         <section aria-labelledby="send-text">
           <h2 id="send-text">Сообщение</h2>
